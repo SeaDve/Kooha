@@ -15,14 +15,15 @@
 # William Teles <967teles@gmail.com>, 2026.
 # "André L. Alvares" <andrluiz.alvares.alvares84@gmail.com>, 2026.
 # Automatic translation add-on <noreply-addon-autotranslate@weblate.org>, 2026.
+# Igor Fernando Eliseo <higorfernando26@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: kooha\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-19 10:29+0000\n"
-"PO-Revision-Date: 2026-06-05 06:45+0000\n"
-"Last-Translator: Automatic translation add-on <noreply-addon-"
-"autotranslate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-15 23:51+0000\n"
+"Last-Translator: Igor Fernando Eliseo "
+"<higorfernando26@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "seadve/kooha/pt_BR/>\n"
 "Language: pt_BR\n"
@@ -30,7 +31,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.6\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/io.github.seadve.Kooha.desktop.in.in:2
 #: data/io.github.seadve.Kooha.metainfo.xml.in.in:7 src/about.rs:24
@@ -40,7 +41,7 @@ msgstr "Kooha"
 
 #: data/io.github.seadve.Kooha.desktop.in.in:3
 msgid "Screen Recorder"
-msgstr ""
+msgstr "Gravador de Tela"
 
 #: data/io.github.seadve.Kooha.desktop.in.in:5
 #: data/io.github.seadve.Kooha.metainfo.xml.in.in:8
@@ -310,7 +311,6 @@ msgid "translator-credits"
 msgstr "Vitor Cardoso, Tiago Lucas Flach, inkhorn, john peter sa"
 
 #: src/about.rs:44
-#, fuzzy
 msgid "Donate"
 msgstr "Doar"
 
@@ -458,7 +458,7 @@ msgstr "Ajuda"
 
 #: src/window/mod.rs:294
 msgid "Ok, Got It"
-msgstr "OK"
+msgstr "Ok, entendi"
 
 #: src/window/mod.rs:303
 msgid "Open Preferences?"
