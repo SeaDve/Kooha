@@ -247,13 +247,13 @@ mod tests {
 
     use std::{collections::HashSet, sync::Once};
 
-    use crate::config::RESOURCES_FILE;
+    use crate::config::resources_file;
 
     fn init_gresources() {
         static INIT: Once = Once::new();
 
         INIT.call_once(|| {
-            let res = gio::Resource::load(RESOURCES_FILE).unwrap();
+            let res = gio::Resource::load(resources_file()).unwrap();
             gio::resources_register(&res);
         });
     }

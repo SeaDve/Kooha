@@ -7,7 +7,7 @@ use gtk::{
 
 use crate::{
     about,
-    config::{APP_ID, PKGDATADIR, PROFILE, VERSION},
+    config::{APP_ID, PROFILE, VERSION, pkgdatadir},
     format,
     preferences_dialog::PreferencesDialog,
     settings::Settings,
@@ -152,7 +152,7 @@ impl Application {
     pub fn run(&self) -> glib::ExitCode {
         tracing::info!("Kooha ({})", APP_ID);
         tracing::info!("Version: {} ({})", VERSION, PROFILE);
-        tracing::info!("Datadir: {}", PKGDATADIR);
+        tracing::info!("Datadir: {}", pkgdatadir().display());
 
         ApplicationExtManual::run(self)
     }

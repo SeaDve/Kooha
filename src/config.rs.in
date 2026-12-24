@@ -1,7 +1,71 @@
+use std::{
+    env,
+    ffi::OsString,
+    path::{Path, PathBuf},
+};
+
 pub const APP_ID: &str = @APP_ID@;
 pub const GETTEXT_PACKAGE: &str = @GETTEXT_PACKAGE@;
 pub const LOCALEDIR: &str = @LOCALEDIR@;
 pub const PKGDATADIR: &str = @PKGDATADIR@;
 pub const PROFILE: &str = @PROFILE@;
-pub const RESOURCES_FILE: &str = concat!(@PKGDATADIR@, "/resources.gresource");
 pub const VERSION: &str = @VERSION@;
+
+fn relocate_with_root(root: Option<OsString>, path: &str) -> PathBuf {
+    if let Some(root) = root
+        && let Ok(relative) = Path::new(path).strip_prefix("/usr")
+    {
+        return PathBuf::from(root).join(relative);
+    }
+
+    PathBuf::from(path)
+}
+
+fn relocate(path: &str) -> PathBuf {
+    relocate_with_root(
+        env::var_os("APPDIR").or_else(|| env::var_os("SHARUN_DIR")),
+        path,
+    )
+}
+
+pub fn localedir() -> PathBuf {
+    relocate(LOCALEDIR)
+}
+
+pub fn pkgdatadir() -> PathBuf {
+    relocate(PKGDATADIR)
+}
+
+pub fn resources_file() -> PathBuf {
+    pkgdatadir().join("resources.gresource")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn relocate_paths() {
+        let root = Some(OsString::from("/tmp/AppDir"));
+        assert_eq!(
+            relocate_with_root(root.clone(), "/usr/share/kooha"),
+            PathBuf::from("/tmp/AppDir/share/kooha")
+        );
+        assert_eq!(
+            relocate_with_root(root, "/usr/share/locale"),
+            PathBuf::from("/tmp/AppDir/share/locale")
+        );
+    }
+
+    #[test]
+    fn keep_native_paths_without_appdir() {
+        assert_eq!(
+            relocate_with_root(None, "/usr/share/kooha"),
+            PathBuf::from("/usr/share/kooha")
+        );
+        assert_eq!(
+            relocate_with_root(Some(OsString::from("/tmp/AppDir")), "/opt/data"),
+            PathBuf::from("/opt/data")
+        );
+    }
+}

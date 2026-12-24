@@ -78,6 +78,86 @@ with `KOOHA_EXPERIMENTAL` env var set to `all` (e.g., `KOOHA_EXPERIMENTAL=all fl
 * xdg-desktop-portal
 * xdg-desktop-portal-(e.g., gtk, kde, wlr)
 
+Note that Kooha captures audio through PulseAudio (`pulsesrc`), so a PulseAudio
+server or `pipewire-pulse` must also be running.
+
+## 📦 AppImage
+
+CI-built AppImages for `x86_64` are attached to
+[GitHub Releases](https://github.com/SeaDve/Kooha/releases) and can also be
+downloaded as workflow artifacts from GitHub Actions runs.
+
+Download `Kooha-<version>-x86_64.AppImage` and run it:
+
+```shell
+chmod +x Kooha-*-x86_64.AppImage
+./Kooha-*-x86_64.AppImage
+```
+
+If FUSE is unavailable or restricted on your system (for example in containers
+without `/dev/fuse`), run without mounting:
+
+```shell
+./Kooha-*-x86_64.AppImage --appimage-extract-and-run
+```
+
+GTK, Libadwaita, GStreamer (including `pipewiresrc` and required plugins/codecs),
+and PipeWire client libraries are bundled in the AppImage, so host GStreamer
+plugin packages such as `gstreamer-plugin-pipewire` are not required. PipeWire
+and `xdg-desktop-portal` (with a desktop portal backend) must still be provided
+by your host system because Kooha uses them through your session's D-Bus and
+PipeWire sockets. Audio capture uses `pulsesrc` and `pulsedeviceprovider`, which
+connect to the host PulseAudio or `pipewire-pulse` socket.
+
+For menu integration, use a tool such as
+[AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher). Inside the
+AppDir, `DBusActivatable` is set to `false` so desktop launchers execute the
+AppImage directly instead of trying to start an uninstalled `/usr/bin/kooha`.
+D-Bus activation from notifications when Kooha is not already running is not
+supported unless a service file is configured manually.
+
+Glycin image decoders bundled in the AppImage run without Glycin's `bwrap`
+sandbox (Glycin's sandbox only bind-mounts host `/usr`, which does not contain
+AppImage mount paths). A `WARNING: Glycin running without sandbox.` message on
+stderr is therefore expected.
+
+### Building the AppImage locally
+
+The easiest way to build the AppImage locally is with Docker (or Podman):
+
+```shell
+./build-aux/appimage/build-in-container.sh
+```
+
+This builds an Ubuntu 26.04 builder image (matching Kooha's GTK 4.15+,
+Libadwaita 1.9+, and Rust 1.90+ requirements), builds and bundles Kooha with
+pinned and checksum-verified `sharun` and `appimagetool` binaries, and runs
+smoke tests plus a portability test inside a minimal Ubuntu 24.04 container.
+
+Output files are written to `build/appimage-release/`:
+
+* `Kooha-<version>-x86_64.AppImage`
+* `Kooha-<version>-x86_64.AppImage.zsync` (for delta updates)
+* `Kooha-<version>-x86_64.AppImage.sha256sum`
+
+Useful environment variables:
+
+* `CONTAINER_ENGINE=podman` — use Podman instead of Docker
+* `SKIP_PORTABILITY_TEST=1` — skip the minimal Ubuntu 24.04 container test
+* `OUTDIR=/path/to/output` — override the output directory
+
+Intermediate build artifacts and Cargo downloads are cached in the
+`kooha-appimage-build-cache` container volume. Remove that volume to force a
+clean rebuild.
+
+### Releases with AppImages
+
+The [AppImage workflow](.github/workflows/appimage.yml) runs on pull requests,
+manual workflow dispatches, and when a GitHub Release is published. When a
+GitHub Release is published, its tag must match the version in `meson.build`
+(e.g., tag `v2.3.2` for version `2.3.2`); the workflow then attaches the tested
+AppImage, its `.zsync` file, and its `.sha256sum` file to that release.
+
 ## 🏗️ Building from source
 
 ### GNOME Builder
