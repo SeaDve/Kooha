@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${APPDIR:-}" ]; then
+    APPDIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+fi
+export APPDIR
+
+# Keep the GStreamer registry cache separate from native installations so
+# switching between them does not invalidate each other's registry entries.
+CACHE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/kooha-appimage"
+mkdir -p "$CACHE_ROOT"
+GST_REGISTRY="$CACHE_ROOT/registry.bin"
+export GST_REGISTRY
+
+# shellcheck source=appimage-env.sh
+. "$APPDIR/appimage-env.sh"
+
+# Generate Glycin loader config with absolute paths for this AppDir mount.
+RUNTIME_TMP="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}"
+if [ ! -w "$RUNTIME_TMP" ]; then
+    RUNTIME_TMP="/tmp"
+fi
+GLYCIN_TMP="$(mktemp -d "$RUNTIME_TMP/kooha-glycin.XXXXXX")"
+setup_glycin_config "$GLYCIN_TMP"
+GLYCIN_DATA_DIR="$GLYCIN_TMP"
+export GLYCIN_DATA_DIR
+
+# shellcheck disable=SC2329 # invoked by the EXIT trap below
+cleanup() {
+    rm -rf "$GLYCIN_TMP"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+status=0
+"$APPDIR/bin/kooha" "$@" || status=$?
+exit "$status"

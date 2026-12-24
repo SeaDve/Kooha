@@ -1,0 +1,67 @@
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+name: AppImage
+
+concurrency:
+  group: appimage-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: AppImage (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test AppImage
+        env:
+          OUTDIR: ${{ github.workspace }}/dist
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: ./build-aux/appimage/build-in-container.sh
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kooha-appimage-x86_64
+          path: ${{ github.workspace }}/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Upload AppImage to release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kooha-appimage-x86_64
+          path: dist
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n "s/^  version: '\([^']*\)'.*/\1/p" meson.build)"
+          if [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "Release tag $RELEASE_TAG does not match project version $version" >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" \
+            dist/*.AppImage \
+            dist/*.AppImage.zsync \
+            dist/*.AppImage.sha256sum \
+            --clobber
